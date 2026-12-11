@@ -118,6 +118,45 @@ def test_customer_can_browse_upcoming_events_and_search(client_and_session):
     assert [item["title"] for item in response.json()] == ["Evening Jazz"]
 
 
+def test_admin_can_list_past_events_for_catalog_management(client_and_session):
+    client, session = client_and_session
+    admin = create_user(session, "admin", "admin@example.com")
+    session.add(
+        Event(
+            title="Past Jazz",
+            description=None,
+            venue="Old Hall",
+            category="Music",
+            starts_at=datetime.now(timezone.utc) - timedelta(days=1),
+            ticket_price=Decimal("10.00"),
+            total_seats=20,
+            available_seats=10,
+        )
+    )
+    session.commit()
+
+    response = client.get("/events?upcoming=false", headers=auth_headers(admin))
+
+    assert response.status_code == 200
+    assert response.json()[0]["title"] == "Past Jazz"
+
+
+def test_event_api_allows_frontend_cors_preflight(client_and_session):
+    client, _ = client_and_session
+
+    response = client.options(
+        "/events",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization,content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
 def test_customer_can_get_event_details_and_unknown_id_is_404(client_and_session):
     client, session = client_and_session
     customer = create_user(session, "customer", "customer@example.com")

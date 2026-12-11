@@ -8,7 +8,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.auth import get_current_admin, get_current_customer
+from app.api.auth import get_current_admin, get_current_customer, get_current_user
 from app.core.database import get_db
 from app.models.event import Event
 from app.models.user import User
@@ -140,12 +140,13 @@ def create_event(
 def list_events(
     q: str | None = Query(default=None, min_length=1, max_length=200),
     category: str | None = Query(default=None, min_length=1, max_length=100),
+    upcoming: bool = True,
     start_from: datetime | None = None,
     start_to: datetime | None = None,
     skip: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     db: Session = Depends(get_db),
-    _customer: User = Depends(get_current_customer),
+    _user: User = Depends(get_current_user),
 ) -> list[Event]:
     if start_from is not None and (start_from.tzinfo is None or start_from.utcoffset() is None):
         raise HTTPException(status_code=422, detail="start_from must include a timezone")
@@ -154,8 +155,9 @@ def list_events(
     if start_from is not None and start_to is not None and start_to < start_from:
         raise HTTPException(status_code=422, detail="start_to must be after start_from")
 
-    now = datetime.now(timezone.utc)
-    query = select(Event).where(Event.starts_at > now)
+    query = select(Event)
+    if upcoming:
+        query = query.where(Event.starts_at > datetime.now(timezone.utc))
     if q:
         pattern = f"%{q.strip()}%"
         query = query.where(
