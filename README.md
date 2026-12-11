@@ -2,11 +2,12 @@
 
 EventFlow is a full-stack event discovery and ticket booking application. Customers can register, explore events, reserve tickets, view booking history, and cancel eligible bookings. Administrators can manage the event catalog and ticket inventory.
 
-This repository contains a FastAPI backend, a React frontend based on the supplied Stitch design, PostgreSQL persistence, and pytest coverage for the API and booking rules.
+This repository contains a FastAPI backend, a React frontend, PostgreSQL persistence, and pytest coverage for the API and booking rules.
 
 ## Contents
 
 - [Features](#features)
+- [Demo](#demo)
 - [Technology](#technology)
 - [Repository structure](#repository-structure)
 - [Requirements](#requirements)
@@ -41,17 +42,27 @@ This repository contains a FastAPI backend, a React frontend based on the suppli
 
 The admin dashboard does not show revenue or booking totals because the backend does not expose an administrative reporting endpoint.
 
+## Demo
+
+[Watch the demo video](<demo/Untitled%20design.mp4>) · [View all screenshots](demo/README.md)
+
+<p align="center">
+  <img src="demo/Screenshot%202026-12-11%20195511.png" alt="EventFlow landing page" width="32%" />
+  <img src="demo/Screenshot%202026-12-11%20195604.png" alt="EventFlow event browsing" width="32%" />
+  <img src="demo/Screenshot%202026-12-11%20200810.png" alt="EventFlow booking flow" width="32%" />
+</p>
+
 ## Technology
 
-| Area | Technology |
-| --- | --- |
-| API | Python, FastAPI, Pydantic |
-| Persistence | PostgreSQL, SQLAlchemy, Alembic |
-| Authentication | Password hashing and signed bearer JWTs |
-| Frontend | React, React Router, Vite |
-| Styling | Tailwind CSS 4 and project CSS using the Stitch design tokens |
-| Landing hero | Three.js with React Three Fiber and Drei; desktop-only and lazy-loaded |
-| Automated tests | pytest, FastAPI TestClient |
+| Area            | Technology                                                             |
+| --------------- | ---------------------------------------------------------------------- |
+| API             | Python, FastAPI, Pydantic                                              |
+| Persistence     | PostgreSQL, SQLAlchemy, Alembic                                        |
+| Authentication  | Password hashing and signed bearer JWTs                                |
+| Frontend        | React, React Router, Vite                                              |
+| Styling         | Tailwind CSS 4 and project CSS using the Stitch design tokens          |
+| Landing hero    | Three.js with React Three Fiber and Drei; desktop-only and lazy-loaded |
+| Automated tests | pytest, FastAPI TestClient                                             |
 
 ## Repository structure
 
@@ -199,20 +210,20 @@ The landing page imports `landing-gloss.css` as a route-level stylesheet. Its op
 
 All event and booking data is served by FastAPI. The frontend uses the following routes:
 
-| Method | Route | Access | Purpose |
-| --- | --- | --- | --- |
-| POST | `/auth/register` | Public | Create a customer account (`name`, `email`, `password`) |
-| POST | `/auth/login` | Public | Get a bearer token (`email`, `password`) |
-| GET | `/auth/me` | Authenticated | Return the current account |
-| GET | `/events` | Authenticated | List future events; supports `q`, `category`, date range, paging |
-| GET | `/events?upcoming=false` | Authenticated | Include past events for catalog management |
-| GET | `/events/{event_id}` | Customer | View event details |
-| POST | `/events` | Admin | Create an event |
-| PATCH | `/events/{event_id}` | Admin | Update event fields or capacity |
-| DELETE | `/events/{event_id}` | Admin | Delete an event with no dependent bookings |
-| POST | `/bookings` | Customer | Book `{event_id, quantity}` |
-| GET | `/bookings` | Customer | View the current customer’s bookings |
-| POST | `/bookings/{booking_id}/cancel` | Booking owner | Cancel an eligible booking and restore seats |
+| Method | Route                             | Access        | Purpose                                                              |
+| ------ | --------------------------------- | ------------- | -------------------------------------------------------------------- |
+| POST   | `/auth/register`                | Public        | Create a customer account (`name`, `email`, `password`)        |
+| POST   | `/auth/login`                   | Public        | Get a bearer token (`email`, `password`)                         |
+| GET    | `/auth/me`                      | Authenticated | Return the current account                                           |
+| GET    | `/events`                       | Authenticated | List future events; supports `q`, `category`, date range, paging |
+| GET    | `/events?upcoming=false`        | Authenticated | Include past events for catalog management                           |
+| GET    | `/events/{event_id}`            | Customer      | View event details                                                   |
+| POST   | `/events`                       | Admin         | Create an event                                                      |
+| PATCH  | `/events/{event_id}`            | Admin         | Update event fields or capacity                                      |
+| DELETE | `/events/{event_id}`            | Admin         | Delete an event with no dependent bookings                           |
+| POST   | `/bookings`                     | Customer      | Book `{event_id, quantity}`                                        |
+| GET    | `/bookings`                     | Customer      | View the current customer’s bookings                                |
+| POST   | `/bookings/{booking_id}/cancel` | Booking owner | Cancel an eligible booking and restore seats                         |
 
 The booking response includes `ticket_price` captured at booking time and computed `total_price`. Booking inventory updates use a conditional database update so simultaneous requests cannot reserve more seats than are available.
 
@@ -276,15 +287,15 @@ The runner currently verifies API-level journeys, including customer registratio
 
 Use a **disposable development PostgreSQL database**, not production. Start the API and frontend, then verify:
 
-| Check | Current evidence |
-| --- | --- |
-| Backend API regression behavior | 56 automated tests pass with SQLite test databases. |
-| Frontend static quality | Lint and production build pass; the optional 3D chunk is about 987 KB minified. No browser automation suite is configured. |
-| Seeded PostgreSQL event discovery | Verified against PostgreSQL at seed time through event list, upcoming filter, seven category filters, event details, and initial inventory. Database contents may since have changed. |
-| Real browser registration and booking flows | Manual verification required. |
-| Admin login and dashboard CRUD in browser | Manual verification required. |
-| Simultaneous last-seat requests on PostgreSQL | Verified by the isolated-schema runner: one `201`, one `409`, one booking, zero remaining seats. |
-| Forced mid-transaction database failure on PostgreSQL | Verified by injected booking insert failure: `500`, unchanged inventory, and no booking row after rollback. |
+| Check                                                 | Current evidence                                                                                                                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend API regression behavior                       | 56 automated tests pass with SQLite test databases.                                                                                                                                   |
+| Frontend static quality                               | Lint and production build pass; the optional 3D chunk is about 987 KB minified. No browser automation suite is configured.                                                            |
+| Seeded PostgreSQL event discovery                     | Verified against PostgreSQL at seed time through event list, upcoming filter, seven category filters, event details, and initial inventory. Database contents may since have changed. |
+| Real browser registration and booking flows           | Manual verification required.                                                                                                                                                         |
+| Admin login and dashboard CRUD in browser             | Manual verification required.                                                                                                                                                         |
+| Simultaneous last-seat requests on PostgreSQL         | Verified by the isolated-schema runner: one `201`, one `409`, one booking, zero remaining seats.                                                                                  |
+| Forced mid-transaction database failure on PostgreSQL | Verified by injected booking insert failure: `500`, unchanged inventory, and no booking row after rollback.                                                                         |
 
 1. **Seeded event discovery:** Sign in as a customer. Confirm seeded categories and events appear. Open an event and check its date, venue, price, and live availability.
 2. **Customer registration:** Use Create Account with a new email and a password of at least eight characters. Confirm the app signs in and opens event discovery. Try the same email again and confirm duplicate registration is rejected.
