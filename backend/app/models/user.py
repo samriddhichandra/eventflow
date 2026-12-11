@@ -1,13 +1,15 @@
 from datetime import datetime
 
 from sqlalchemy import DateTime, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
 
 class User(Base):
     __tablename__ = "users"
+
+    bookings = relationship("Booking", back_populates="user")
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
@@ -31,6 +33,7 @@ class User(Base):
         String(20),
         nullable=False,
         default="customer",
+        server_default="customer",
     )
 
     created_at: Mapped[datetime] = mapped_column(

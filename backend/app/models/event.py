@@ -9,13 +9,15 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
 
 class Event(Base):
     __tablename__ = "events"
+
+    bookings = relationship("Booking", back_populates="event")
 
     __table_args__ = (
         CheckConstraint(
