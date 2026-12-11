@@ -15,6 +15,8 @@ This repository contains a FastAPI backend, a React frontend based on the suppli
 - [Admin setup and sample events](#admin-setup-and-sample-events)
 - [API overview](#api-overview)
 - [Testing and verification](#testing-and-verification)
+- [Test report](docs/test-report.md)
+- [AI usage](#ai-usage)
 - [Integration test checklist](#integration-test-checklist)
 - [Security and data safety](#security-and-data-safety)
 - [Known verification boundaries](#known-verification-boundaries)
@@ -224,7 +226,7 @@ Run from `backend`:
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Latest local checks: backend pytest **56 passed** with one Starlette/httpx deprecation warning; frontend production build passed. The build reports that the optional lazy 3D hero chunk is approximately 987 KB minified. Frontend lint currently reports render-time ref writes in the separately added `src/hooks/useModal.js` (`closeRef.current` and `disabledRef.current`); this does not prevent the Vite production build.
+Latest local checks on 2026-12-11: backend pytest **56 passed** with one Starlette/httpx deprecation warning; frontend lint passed; frontend production build passed with a warning that the optional lazy 3D hero chunk is approximately 987 KB minified. The PostgreSQL isolated-schema API journey passed, including a last-seat race and a forced insert failure that confirmed transaction rollback.
 
 The API tests use an isolated in-memory SQLite database through `backend/tests/conftest.py`. A separate concurrency test uses a temporary file-backed SQLite database. These tests do not connect to or mutate the configured PostgreSQL database.
 
@@ -254,19 +256,35 @@ npm.cmd run build
 
 These commands check lint rules and production bundling. There is no browser automation suite configured, so UI flows below still require manual verification in a running browser.
 
+### PostgreSQL isolated-schema integration run
+
+The optional runner exercises the API using a random temporary schema on a **local** PostgreSQL server. It refuses non-local hosts, never uses the public schema, and drops only its own generated `eventflow_it_*` schema.
+
+From `backend` in PowerShell:
+
+```powershell
+$env:EVENTFLOW_TEST_DATABASE_URL = (& .\.venv\Scripts\python.exe -c "from app.core.config import settings; print(settings.DATABASE_URL)").Trim()
+.\.venv\Scripts\python.exe .\scripts\verify_postgres_integration.py
+Remove-Item Env:EVENTFLOW_TEST_DATABASE_URL
+```
+
+The configured PostgreSQL role needs permission to create schemas in this local database. The command creates no tables in `public`; credentials are read from the process environment and are not printed by the script.
+
+The runner currently verifies API-level journeys, including customer registration/login, admin login and event CRUD, customer authorization denial, event list/category/detail, booking total/history, owner-only cancellation, duplicate cancellation, seat restoration, started-event and invalid-quantity rejection, rejected-booking rollback, invalid/expired JWTs, a forced database insert failure after inventory decrement, and a simultaneous last-seat booking race. The forced failure returns `500`; after rollback, the test confirms inventory is unchanged and no booking row exists.
+
 ### PostgreSQL and UI integration checklist
 
 Use a **disposable development PostgreSQL database**, not production. Start the API and frontend, then verify:
 
 | Check | Current evidence |
 | --- | --- |
-| Backend API regression behavior | Automated suite passes with SQLite test databases. |
-| Frontend static quality | Lint and production build pass; no browser automation suite is configured. |
+| Backend API regression behavior | 56 automated tests pass with SQLite test databases. |
+| Frontend static quality | Lint and production build pass; the optional 3D chunk is about 987 KB minified. No browser automation suite is configured. |
 | Seeded PostgreSQL event discovery | Verified against PostgreSQL at seed time through event list, upcoming filter, seven category filters, event details, and initial inventory. Database contents may since have changed. |
 | Real browser registration and booking flows | Manual verification required. |
 | Admin login and dashboard CRUD in browser | Manual verification required. |
-| Simultaneous last-seat requests on PostgreSQL | Not covered by the SQLite concurrency test; run the disposable-PostgreSQL check below. |
-| Forced mid-transaction database failure on PostgreSQL | Not separately simulated. Rejected over-capacity requests and unchanged inventory are covered by automated API tests. |
+| Simultaneous last-seat requests on PostgreSQL | Verified by the isolated-schema runner: one `201`, one `409`, one booking, zero remaining seats. |
+| Forced mid-transaction database failure on PostgreSQL | Verified by injected booking insert failure: `500`, unchanged inventory, and no booking row after rollback. |
 
 1. **Seeded event discovery:** Sign in as a customer. Confirm seeded categories and events appear. Open an event and check its date, venue, price, and live availability.
 2. **Customer registration:** Use Create Account with a new email and a password of at least eight characters. Confirm the app signs in and opens event discovery. Try the same email again and confirm duplicate registration is rejected.
@@ -290,9 +308,22 @@ For browser/API inspection, use the frontend at `http://localhost:5173` and Fast
 - Booking cancellation is restricted to the booking owner and restores inventory transactionally.
 - Do not run destructive experiments or stress tests against production data. Use a disposable PostgreSQL database and disposable event/customer accounts.
 
+## AI usage
+
+AI-assisted development tools were used throughout EventFlow implementation:
+
+- **OpenAI Codex:** Assisted with repository inspection, backend and frontend implementation, API integration, test development, debugging, and documentation.
+- **ChatGPT:** Used for technical guidance, architecture discussions, understanding implementation choices, debugging, test planning, and reviewing development steps.
+- **Claude:** Assisted with development of the 3D visual experience used on the landing page.
+- **Google Stitch:** Used to explore and generate initial UI/UX design concepts that informed the React frontend.
+
+AI assistance was used as a development aid, not as a substitute for verification. Generated and suggested changes were reviewed and integrated during development. Backend tests, PostgreSQL integration checks, frontend linting, and production builds were used to validate the application. Verification boundaries and outstanding browser checks are documented in [the test report](docs/test-report.md).
+
+Relevant original AI conversation exports belong in the `prompts/` directory. At present, that directory contains only `.gitkeep`; no conversation exports have been added. The feature commits that introduced tests alongside implementation do not independently establish that the tests were written first, so this README does not claim a verified test-first history.
+
 ## Known verification boundaries
 
 - Automated API tests isolate data in SQLite. They do not prove PostgreSQL-specific locking or transaction behavior.
-- The automated simultaneous-last-seat test is SQLite-based. The PostgreSQL race checklist above remains a separate integration check.
+- PostgreSQL locking and transaction behavior has also been exercised by the isolated-schema API runner; the ordinary pytest concurrency test remains SQLite-based.
 - The frontend has lint/build checks but no configured Playwright/Cypress browser suite. Registration and dashboard workflows should be checked manually against the running API.
 - The seeded event records were verified in the configured PostgreSQL database when seeded; the current database contents can change as users create events or bookings.

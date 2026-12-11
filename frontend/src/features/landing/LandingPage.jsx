@@ -2,6 +2,7 @@
 
 import { lazy, Suspense } from 'react';
 import './landing-gloss.css';
+import { ThemeToggle } from '../../components/ui/ThemeToggle.jsx';
 
 const EventHero3D = lazy(() => import('./EventHero3D.tsx').catch(() => ({ default: () => null })));
 const canShow3D = typeof window !== 'undefined' && window.matchMedia('(min-width: 761px)').matches;
@@ -39,7 +40,7 @@ export default function LandingPage() {
             <a href="#experiences">Why EventFlow</a>
             <a href="#how-it-works">How it works</a>
           </nav>
-          <Link to="/sign-in" className="button button-primary landing-nav-cta">Sign in <span aria-hidden="true">→</span></Link>
+          <div className="landing-nav-actions"><ThemeToggle /><Link to="/sign-in" className="button button-primary landing-nav-cta">Sign in <span aria-hidden="true">→</span></Link></div>
         </div>
       </header>
 

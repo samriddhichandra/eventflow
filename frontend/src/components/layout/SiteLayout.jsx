@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../features/auth/authContext.js';
+import { ThemeToggle } from '../ui/ThemeToggle.jsx';
 
 function BrandMark() {
   return (
@@ -48,6 +49,8 @@ export function SiteLayout() {
               {!admin && <NavLink to="/bookings" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>My Bookings</NavLink>}
             </nav>
           </div>
+          <div className="header-actions">
+          <ThemeToggle />
           <details className="profile-menu" ref={menuRef}>
             <summary aria-label="Open account menu">
               <span className="avatar" aria-hidden="true">{user?.name?.slice(0, 1).toUpperCase()}</span>
@@ -62,6 +65,7 @@ export function SiteLayout() {
               <button type="button" onClick={signOut}>Sign out</button>
             </div>
           </details>
+          </div>
         </div>
       </header>
       <Outlet />

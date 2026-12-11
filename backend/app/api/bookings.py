@@ -77,7 +77,11 @@ def create_booking(
         ticket_price=event.ticket_price,
     )
     db.add(booking)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(booking)
     return booking
 
@@ -138,6 +142,10 @@ def cancel_booking(
         raise HTTPException(status_code=409, detail="Event inventory cannot be restored safely")
 
     booking.status = "cancelled"
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(booking)
     return booking

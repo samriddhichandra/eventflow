@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /** Modal behaviour: Escape to close, body scroll lock, focus restore. */
 export function useModal({ onClose, disabled = false }) {
   const closeRef = useRef(onClose);
   const disabledRef = useRef(disabled);
-  closeRef.current = onClose;
-  disabledRef.current = disabled;
+  useLayoutEffect(() => {
+    closeRef.current = onClose;
+    disabledRef.current = disabled;
+  }, [onClose, disabled]);
 
   useEffect(() => {
     const previous = document.activeElement;

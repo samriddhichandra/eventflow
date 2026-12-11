@@ -40,6 +40,16 @@ The normal API test fixture uses isolated in-memory SQLite. A booking concurrenc
 
 `DATABASE_URL` must still be present in `.env` because application settings load during test collection. The tests override the database session and do not connect to that configured PostgreSQL URL.
 
+For API journeys against PostgreSQL without touching existing tables, run the local-only isolated-schema check from `backend`:
+
+```powershell
+$env:EVENTFLOW_TEST_DATABASE_URL = (& .\.venv\Scripts\python.exe -c "from app.core.config import settings; print(settings.DATABASE_URL)").Trim()
+.\.venv\Scripts\python.exe .\scripts\verify_postgres_integration.py
+Remove-Item Env:EVENTFLOW_TEST_DATABASE_URL
+```
+
+The runner requires a local PostgreSQL host and schema-create permission. It creates and removes only a random `eventflow_it_*` schema. It verifies authentication, admin CRUD, customer permissions, booking/cancellation, a concurrent last-seat race, invalid/expired JWTs, and a forced insert failure after seat reservation to confirm rollback. Review the [test report](../docs/test-report.md) for the latest observed results and browser-level checks that remain manual.
+
 ## Backend layout
 
 - `app/api`: authentication, event catalog, and booking endpoints.
@@ -47,3 +57,4 @@ The normal API test fixture uses isolated in-memory SQLite. A booking concurrenc
 - `app/models`: user, event, and booking SQLAlchemy models.
 - `alembic`: migrations.
 - `tests`: model, API, security, booking, concurrency, and seed tests.
+- `scripts/verify_postgres_integration.py`: local PostgreSQL API journey and last-seat concurrency check in an isolated temporary schema.

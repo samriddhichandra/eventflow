@@ -1,0 +1,39 @@
+# EventFlow test report
+
+**Last run:** 2026-12-11  
+**Scope:** local automated checks and isolated PostgreSQL API integration. No browser automation suite is configured.
+
+## Results
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Backend pytest suite | **56 passed** | Uses isolated in-memory SQLite; the concurrency test uses temporary file-backed SQLite. One Starlette/httpx deprecation warning is emitted. |
+| PostgreSQL API journey | **Passed** | Ran against local `eventflow_db` using a unique temporary schema. The script removed its schema afterward. Existing public tables and rows were not used. |
+| PostgreSQL last-seat race | **Passed** | Two concurrent requests for one available seat returned one `201` and one `409`; the schema contained one booking and zero remaining seats. |
+| PostgreSQL rollback/inventory | **Passed** | Over-capacity booking returned `409` without changing inventory. An injected booking insert failure after inventory decrement returned `500`; inventory stayed unchanged and no booking row remained. |
+| Frontend ESLint | **Passed** | `npm.cmd run lint`; modal refs update in `useLayoutEffect`, not during render. |
+| Frontend production build | **Passed with chunk warning** | Vite emits the optional lazy 3D hero as a separate chunk of 987.21 KB minified (266.11 KB gzip). |
+| Git whitespace check | **Passed** | `git diff --check`. |
+
+## Covered API journeys
+
+- Customer registration, customer login, administrator login, and `/auth/me` role results.
+- Admin event create, edit/capacity increase, and delete; customer event create denied with `403`.
+- Customer event list/category filtering and event details.
+- Multi-ticket booking total, customer booking history, cancellation ownership, duplicate cancellation, and seat restoration.
+- Invalid quantities (`422`), started event booking (`409`), over-capacity booking (`409`), invalid JWT (`401`), and expired JWT (`401`).
+- PostgreSQL concurrent last-seat requests, with inventory and booking row counts checked afterward.
+- PostgreSQL transaction rollback after a temporary trigger forced a booking insert failure after inventory reservation; the request failed and both seat inventory and booking rows were verified unchanged. The trigger/function existed only in the temporary schema and were removed before schema cleanup.
+
+The SQLite test suite additionally covers models, password hashing, duplicate registration, event validation, CORS, seed idempotency, and isolated concurrency behavior.
+
+## Browser-level checks still pending
+
+The PostgreSQL runner calls the real FastAPI routes but does not drive a browser. Browser-level customer/admin journeys remain unverified. Before release, manually verify in the running UI:
+
+1. Register a fresh customer, sign in, find a seeded event, and open its details.
+2. Book multiple tickets and confirm the total, booking history, cancellation, and refreshed seat availability.
+3. Sign in as admin, create and edit an event, add seats, confirm the updated event appears in customer discovery, and delete an unused disposable event.
+4. Confirm the customer UI cannot reach admin operations and check the landing page/3D hero at desktop and mobile widths.
+
+Use disposable accounts/events and a local development database for these checks. Do not test deletion, contention, or cancellation against production data.
