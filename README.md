@@ -44,7 +44,8 @@ The admin dashboard does not show revenue or booking totals because the backend 
 
 ## Demo
 ## Demo Video
-[![Watch the Demo](https://shields.io▶_Watch_Demo-Google_Drive-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/1idT4L-omHrbdpA7PsS5wawP-vrod9sMY/view?usp=sharing)
+## Demo Video
+[Watch the Demo Video on Google Drive](https://drive.google.com/file/d/1idT4L-omHrbdpA7PsS5wawP-vrod9sMY/view?usp=sharing)
 
 [Watch the demo video](<demo/Untitled%20design.mp4>) · [View all screenshots](demo/README.md)
 
