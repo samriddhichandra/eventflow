@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { EventForm } from './EventForm.jsx';
 import { eventService } from '../events/eventService.js';
-import { ErrorNotice, EmptyState, LoadingBlock, SuccessNotice } from '../../components/ui/Feedback.jsx';
+import { ErrorNotice, EmptyState, SuccessNotice } from '../../components/ui/Feedback.jsx';
+import { SkeletonStatCard } from '../../components/ui/Skeleton.jsx';
 import { formatDateTime, formatPrice } from '../../utils/format.js';
 
 export default function AdminEventsPage() {
@@ -121,11 +122,13 @@ export default function AdminEventsPage() {
         <button className="button button-primary" type="button" onClick={openCreate}><span className="material-symbols-outlined" aria-hidden="true">add</span>Create Event</button>
       </section>
 
-      <section className="metric-grid" aria-label="Event capacity metrics">
-        <Metric label="Catalog Events" value={metrics.count} />
-        <Metric label="Tickets Sold" value={metrics.sold} />
-        <Metric label="Seats Available" value={metrics.available} />
-        <Metric label="Average Occupancy" value={metrics.occupancy} accent />
+      <section className="metric-grid" aria-label="Event capacity metrics" aria-busy={loading}>
+        {loading ? Array.from({ length: 4 }, (_, index) => <SkeletonStatCard key={index} />) : <>
+          <Metric label="Catalog Events" value={metrics.count} />
+          <Metric label="Tickets Sold" value={metrics.sold} />
+          <Metric label="Seats Available" value={metrics.available} />
+          <Metric label="Average Occupancy" value={metrics.occupancy} accent />
+        </>}
       </section>
 
       {notice && <SuccessNotice><span>{notice}</span><button className="notice-dismiss" type="button" aria-label="Dismiss message" onClick={() => setNotice('')}>×</button></SuccessNotice>}
@@ -137,7 +140,7 @@ export default function AdminEventsPage() {
           <label className="sr-only" htmlFor="admin-category">Filter by category</label>
           <select id="admin-category" value={category} onChange={(e) => setCategory(e.target.value)} className="table-select"><option>All Categories</option>{['Technology', 'Music', 'Business', 'Art', 'Sports'].map((item) => <option key={item}>{item}</option>)}</select>
         </div>
-        {loading ? <LoadingBlock label="Loading event catalog" /> : filtered.length === 0 ? (
+        {loading ? <div className="admin-table-skeleton" role="status" aria-label="Loading event catalog"><span className="sr-only">Loading event catalog</span>{Array.from({ length: 5 }, (_, index) => <div className="admin-skeleton-row" key={index} aria-hidden="true"><i /><i /><i /><i /><i /></div>)}</div> : filtered.length === 0 ? (
           <EmptyState title={events.length ? 'No matching events' : 'Your event catalog is empty'} action={!events.length ? <button className="button button-primary" type="button" onClick={openCreate}>Create Event</button> : null}>
             {events.length ? 'Try another search or category.' : 'Create an event to publish it to EventFlow.'}
           </EmptyState>

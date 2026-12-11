@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog.jsx';
-import { EmptyState, ErrorNotice, LoadingBlock, SuccessNotice } from '../../components/ui/Feedback.jsx';
+import { EmptyState, ErrorNotice, SuccessNotice } from '../../components/ui/Feedback.jsx';
+import { BookingListSkeleton } from '../../components/ui/Skeleton.jsx';
 import { bookingService } from './bookingService.js';
 import { eventService } from '../events/eventService.js';
 import { eventArtwork } from '../events/artwork.js';
@@ -86,7 +87,7 @@ export default function MyBookingsPage() {
 
       <ErrorNotice message={error} onRetry={loadBookings} />
       {notice && <SuccessNotice><span>{notice}</span><button className="notice-dismiss" type="button" aria-label="Dismiss message" onClick={() => setNotice('')}>×</button></SuccessNotice>}
-      {loading ? <LoadingBlock label="Loading your bookings" /> : visibleBookings.length === 0 ? (
+      {loading ? <BookingListSkeleton label="Loading your bookings" /> : visibleBookings.length === 0 ? (
         <EmptyState title={tab === 'upcoming' ? 'Nothing on your calendar yet' : 'No past bookings'} action={tab === 'upcoming' ? <Link className="button button-primary" to="/events">Explore Events</Link> : null}>
           {tab === 'upcoming' ? 'Find an experience that sounds like you and reserve your tickets.' : 'Completed and cancelled reservations will appear here.'}
         </EmptyState>

@@ -37,7 +37,9 @@ export default function SignInPage() {
       const destination = location.state?.from?.pathname;
       navigate(currentUser.role === 'admin' ? '/admin/events' : destination || '/events', { replace: true });
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError.status === 401
+        ? 'Invalid email or password. Check your details, or create an account.'
+        : requestError.message);
     } finally {
       setBusy(false);
     }

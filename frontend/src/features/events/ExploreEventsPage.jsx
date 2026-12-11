@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EventCard } from '../../components/ui/EventCard.jsx';
-import { EmptyState, ErrorNotice, LoadingBlock } from '../../components/ui/Feedback.jsx';
+import { EmptyState, ErrorNotice } from '../../components/ui/Feedback.jsx';
+import { EventGridSkeleton } from '../../components/ui/Skeleton.jsx';
 import { eventService } from './eventService.js';
 
 const categories = ['All Events', 'Technology', 'Music', 'Business', 'Art', 'Sports'];
@@ -112,7 +113,7 @@ export default function ExploreEventsPage() {
       </div>
 
       <ErrorNotice message={error} onRetry={() => loadEvents({ nextSkip: 0 })} />
-      {loading ? <LoadingBlock label="Finding upcoming events" /> : visibleEvents.length === 0 ? (
+      {loading ? <EventGridSkeleton label="Finding upcoming events" /> : visibleEvents.length === 0 ? (
         <EmptyState title="No matching events found" action={<button className="button button-primary" type="button" onClick={resetFilters}>Reset Filters</button>}>
           Try clearing your search or broadening the date and price filters.
         </EmptyState>

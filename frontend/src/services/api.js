@@ -42,7 +42,9 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, ...
   const contentType = response.headers.get('content-type') || '';
   const payload = contentType.includes('application/json') ? await response.json() : null;
   if (!response.ok) {
-    throw new Error(getMessage(payload, `Request failed (${response.status})`));
+    const error = new Error(getMessage(payload, `Request failed (${response.status})`));
+    error.status = response.status;
+    throw error;
   }
   return payload;
 }

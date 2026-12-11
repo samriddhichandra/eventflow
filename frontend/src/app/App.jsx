@@ -5,6 +5,7 @@ import { SiteLayout } from '../components/layout/SiteLayout.jsx';
 import { LoadingPage } from '../components/ui/Feedback.jsx';
 
 const SignInPage = lazy(() => import('../features/auth/SignInPage.jsx'));
+const LandingPage = lazy(() => import('../features/landing/LandingPage.jsx'));
 const ExploreEventsPage = lazy(() => import('../features/events/ExploreEventsPage.jsx'));
 const EventDetailsPage = lazy(() => import('../features/events/EventDetailsPage.jsx'));
 const MyBookingsPage = lazy(() => import('../features/bookings/MyBookingsPage.jsx'));
@@ -24,7 +25,8 @@ function ProtectedRoute({ roles }) {
 function HomeRedirect() {
   const { user, loading } = useAuth();
   if (loading) return <LoadingPage label="Preparing EventFlow" />;
-  return <Navigate to={user?.role === 'admin' ? '/admin/events' : user ? '/events' : '/sign-in'} replace />;
+  if (user) return <Navigate to={user.role === 'admin' ? '/admin/events' : '/events'} replace />;
+  return <LandingPage />;
 }
 
 function NotFoundPage() {
