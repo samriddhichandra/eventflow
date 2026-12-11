@@ -1,35 +1,6 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-
-from app.core.database import Base, get_db
 from app.core.security import verify_password
-from app.main import app
 from app.models.user import User
-
-
-@pytest.fixture
-def client_and_session():
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    Base.metadata.create_all(engine)
-    test_session = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-
-    def override_get_db():
-        with test_session() as session:
-            yield session
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as client, test_session() as session:
-        yield client, session
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(engine)
-    engine.dispose()
+from sqlalchemy import select
 
 
 def test_register_creates_customer_and_returns_safe_user_data(client_and_session):
