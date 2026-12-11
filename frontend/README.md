@@ -1,28 +1,22 @@
 # EventFlow frontend
 
-React application built around the supplied Stitch screens and Architectural Daylight design tokens. The Stitch exports remain in `stitch_eventflow_ticketing_platform/` as the design source.
+React single-page application using React Router, Vite, and Tailwind CSS 4. It includes the public landing and sign-in pages, customer event discovery and booking history, and the protected admin event catalog.
 
-## Run locally
+For complete PostgreSQL, backend, security, and integration-test instructions, see the [repository README](../README.md).
 
-1. Create `frontend/.env` from `.env.example` and set `VITE_API_URL` if the backend is not on `http://localhost:8000`.
-2. Install packages and start Vite:
+## Start the frontend
 
-   ```powershell
-   npm.cmd install
-   npm.cmd run dev
-   ```
+From PowerShell in `frontend`:
 
-3. Start FastAPI from `backend`:
+```powershell
+if (-not (Test-Path .\.env)) { Copy-Item .\.env.example .\.env }
+npm.cmd install
+npm.cmd run dev
+```
 
-   ```powershell
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
-   ```
+By default, Vite is served at `http://localhost:5173`, and the API URL is `http://localhost:8000`. Set `VITE_API_URL` in `frontend/.env` if the backend uses another origin. The backend must be running with a configured database, CORS origin, and JWT secret for authentication and API-backed screens.
 
-   Set `JWT_SECRET_KEY` in `backend/.env` to a random secret of at least 32 characters. Set `CORS_ORIGINS` to the frontend origin when it differs from `http://localhost:5173`.
-
-4. Create the first administrator from `backend` with `python -m app.cli create-admin`. Public registration always creates a customer account.
-
-## Commands
+## Checks
 
 ```powershell
 npm.cmd run lint
@@ -30,12 +24,18 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
-## Structure
+Lint and build are automated checks. The project does not currently include a browser automation suite; customer and admin flows require manual verification against a running backend.
 
-- `src/app`: lazy route definitions and access guards.
-- `src/components`: shared navigation, feedback, confirmation and event card UI.
-- `src/features`: auth, event discovery/checkout, customer bookings and admin operations.
-- `src/services`: shared fetch client with bearer token and API error handling.
-- `src/styles.css`: Tailwind v4 setup and the Stitch design tokens/components.
+## Source layout
 
-The admin dashboard intentionally reports catalog counts and seat occupancy. The backend has no administrative booking/revenue reporting endpoint, so the UI does not fabricate revenue totals.
+- `src/app`: route definitions, lazy loading, and customer/admin access guards.
+- `src/components`: shared layout, feedback, confirmation, event cards, and skeleton loaders.
+- `src/features/landing`: public marketing landing page.
+- `src/features/landing/landing-gloss.css`: page-scoped glass, lighting, and surface overrides, imported by the lazy landing page.
+- `src/features/landing/EventHero3D.tsx`: optional desktop-only 3D hero scene, lazy-loaded by the landing page; its Three.js chunk is separate from the initial app bundle.
+- `src/features/auth`: registration, login, session context, and sign-in screen.
+- `src/features/events`: discovery, event details, and event API service.
+- `src/features/bookings`: booking history and cancellation.
+- `src/features/admin`: event management forms and dashboard.
+- `src/services`: centralized fetch client, bearer auth, and API errors.
+- `src/styles.css`: Stitch palette, responsive layouts, motion, and component styling.

@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../features/auth/authContext.js';
 
 function BrandMark() {
@@ -15,6 +16,24 @@ export function SiteLayout() {
   const { user, signOut } = useAuth();
   const admin = user?.role === 'admin';
   const basePath = admin ? '/admin/events' : '/events';
+  const menuRef = useRef(null);
+  const { pathname } = useLocation();
+
+  // Close the account menu on route change, outside click, or Escape.
+  useEffect(() => { menuRef.current?.removeAttribute('open'); }, [pathname]);
+  useEffect(() => {
+    const close = (event) => {
+      const menu = menuRef.current;
+      if (!menu?.open) return;
+      if (event.type === 'keydown' && event.key !== 'Escape') return;
+      if (event.type === 'pointerdown' && menu.contains(event.target)) return;
+      menu.removeAttribute('open');
+      if (event.type === 'keydown') menu.querySelector('summary')?.focus();
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
+  }, []);
 
   return (
     <div className="app-frame">
@@ -29,7 +48,7 @@ export function SiteLayout() {
               {!admin && <NavLink to="/bookings" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>My Bookings</NavLink>}
             </nav>
           </div>
-          <details className="profile-menu">
+          <details className="profile-menu" ref={menuRef}>
             <summary aria-label="Open account menu">
               <span className="avatar" aria-hidden="true">{user?.name?.slice(0, 1).toUpperCase()}</span>
               <span className="profile-name">{user?.name}</span>
@@ -37,6 +56,7 @@ export function SiteLayout() {
             </summary>
             <div className="profile-popover">
               <div className="profile-meta"><strong>{user?.name}</strong><span>{user?.email}</span></div>
+              {!admin && <Link className="menu-link-mobile" to="/events">Explore</Link>}
               {!admin && <Link to="/bookings">My Bookings</Link>}
               {admin && <Link to="/admin/events">Admin Operations</Link>}
               <button type="button" onClick={signOut}>Sign out</button>

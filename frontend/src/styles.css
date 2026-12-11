@@ -712,3 +712,27 @@
   .feature-card:hover, .landing-page .button-primary:hover:not(:disabled), .step-card:hover { transform: none; }
   .landing-primary-cta::after { display: none; }
 }
+
+/* UX polish: states, touch targets, readability (no token changes). */
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+.menu-link-mobile { display: none; }
+@media (max-width: 420px) { .menu-link-mobile { display: block; } }
+.event-art-link:focus-visible, .booking-card-art:focus-visible { outline-offset: -3px; }
+.notice-dismiss { min-width: 2rem; min-height: 2rem; margin: -.35rem -.5rem -.35rem 0; border-radius: var(--radius-control); transition: background-color 160ms ease-out; }
+.notice-dismiss:hover { background: rgb(24 24 27 / 6%); }
+.field input:user-invalid, .field select:user-invalid, .field textarea:user-invalid { border-color: var(--color-error); }
+.field input:user-invalid:focus, .field textarea:user-invalid:focus { box-shadow: 0 0 0 3px rgb(186 26 26 / 14%); }
+.event-table th { font-size: 11px; }
+.event-name-cell span, .table-secondary { font-size: 11px; }
+.booking-tab:hover:not(.selected), .auth-tab:not(.selected):hover { color: var(--color-espresso); }
+.booking-tab, .auth-tab { transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out; }
+.stepper button:disabled { background: transparent; }
+.dialog { max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
+.page-heading h1, .display-title { text-wrap: balance; }
+.page-subtitle, .empty-state p { text-wrap: pretty; }
+@media (max-width: 767px) { .event-table-hint, .icon-button, .table-action { min-width: 40px; min-height: 40px; } }
+
+/* 3D hero centerpiece layer */
+.event-hero-3d { position: absolute; z-index: 2; top: -3.5rem; right: -2.5rem; width: min(31rem, 68%); aspect-ratio: 1; pointer-events: none; }
+.event-hero-3d canvas { display: block; }
+@media (max-width: 760px) { .event-hero-3d { display: none; } }

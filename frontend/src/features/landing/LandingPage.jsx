@@ -1,5 +1,10 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 
+import { lazy, Suspense } from 'react';
+import './landing-gloss.css';
+
+const EventHero3D = lazy(() => import('./EventHero3D.tsx').catch(() => ({ default: () => null })));
+const canShow3D = typeof window !== 'undefined' && window.matchMedia('(min-width: 761px)').matches;
 const COPYRIGHT_YEAR = new Date().getFullYear();
 
 function BrandMark() {
@@ -26,7 +31,7 @@ const steps = [
 
 export default function LandingPage() {
   return (
-    <div className="landing-page">
+    <div className="landing-page landing-gloss">
       <header className="site-header landing-header">
         <div className="landing-nav-inner">
           <Link to="/" className="brand"><BrandMark /><span>EventFlow</span></Link>
@@ -53,7 +58,10 @@ export default function LandingPage() {
 
           <div className="landing-visual landing-reveal" aria-label="Illustration of the EventFlow event discovery experience">
             <div className="landing-visual-glow" />
+            {canShow3D && <div className="landing-stage-glow" aria-hidden="true" />}
+            {canShow3D && <Suspense fallback={<div className="event-hero-3d" aria-hidden="true" />}><EventHero3D /></Suspense>}
             <div className="showcase-window">
+              <div className="showcase-sheen" aria-hidden="true" />
               <div className="showcase-topbar">
                 <div className="showcase-window-dots" aria-hidden="true"><i /><i /><i /></div>
                 <span>eventflow / discover</span>

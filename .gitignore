@@ -1,39 +1,64 @@
-
-# Python
+# Python runtime and virtual environments
 __pycache__/
 *.py[cod]
+*.pyd
 *.egg-info/
-.pytest_cache/
 .venv/
 venv/
+env/
 
-# Environment variables
+# Python tooling and test output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local configuration and secrets
 .env
 .env.*
 !.env.example
+!**/.env.example
+.secrets/
+secrets/
+*.pem
+*.key
 
-# Frontend
+# Node, Vite, and frontend build output
 node_modules/
+**/node_modules/
 dist/
 build/
+.vite/
+.eslintcache
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-# IDE
+# Browser automation artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# Local databases, backups, and logs
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.log
+*.tmp
+*.bak
+
+# Editors and operating systems
 .vscode/
 .idea/
-
-# Operating system
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Logs
-*.log
-
-# Coverage
-.coverage
-htmlcov/
-coverage/
-
-# Temporary files
-*.tmp
-*.bak

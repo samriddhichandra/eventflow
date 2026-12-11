@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useModal } from '../../hooks/useModal.js';
 import { toApiDateTime, toLocalDateTimeValue } from '../../utils/format.js';
 
 const categories = ['Technology', 'Music', 'Business', 'Art', 'Sports'];
@@ -18,6 +19,7 @@ function initialForm(event) {
 export function EventForm({ event, busy, error, onClose, onSave }) {
   const [form, setForm] = useState(() => initialForm(event));
   const titleRef = useRef(null);
+  useModal({ onClose, disabled: busy });
 
   useEffect(() => { titleRef.current?.focus(); }, []);
 
