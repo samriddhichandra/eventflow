@@ -1,5 +1,6 @@
 from alembic import context
 from sqlalchemy import pool
+from app.models.booking import Booking
 from app.models.event import Event
 from app.core.config import settings
 from app.core.database import Base, engine
