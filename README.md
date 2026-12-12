@@ -18,6 +18,7 @@ This repository contains a FastAPI backend, a React frontend, PostgreSQL persist
 - [Testing and verification](#testing-and-verification)
 - [Test report](docs/test-report.md)
 - [My AI Usage](#my-ai-usage)
+- [AI usage submission](AI_USAGE.md)
 - [Integration test checklist](#integration-test-checklist)
 - [Security and data safety](#security-and-data-safety)
 - [Known verification boundaries](#known-verification-boundaries)
@@ -339,7 +340,7 @@ AI-assisted development tools were used throughout EventFlow implementation:
 
 AI assistance was used as a development aid, not as a substitute for verification. Generated and suggested changes were reviewed and integrated during development. Backend tests, PostgreSQL integration checks, frontend linting, and production builds were used to validate the application. Verification boundaries and outstanding browser checks are documented in [the test report](docs/test-report.md).
 
-The `prompts/` directory contains available prompt records and session notes. They are not all complete conversation exports, and missing history has not been reconstructed. The existing feature commits do not establish a test-first sequence, so this README does not claim historical TDD evidence.
+See [AI_USAGE.md](AI_USAGE.md) for details about tool contributions and record types. Redacted Codex rollout snapshots were created but are not included in this repository. Available ChatGPT notes are a summary, and the Claude file contains original prompts rather than full conversations. The Google Stitch prompt is referenced above; no complete AI conversation exports are included. Missing history has not been reconstructed. The existing feature commits do not establish a test-first sequence, so this README does not claim historical TDD evidence.
 
 ### Google Stitch prompt
 
