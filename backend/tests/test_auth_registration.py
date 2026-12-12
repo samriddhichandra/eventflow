@@ -39,6 +39,24 @@ def test_register_rejects_duplicate_email(client_and_session):
     assert response.status_code == 409
 
 
+def test_register_rejects_email_with_consecutive_dots(client_and_session):
+    client, session = client_and_session
+
+    response = client.post(
+        "/auth/register",
+        json={
+            "name": "Ada Lovelace",
+            "email": "ada..lovelace@example.com",
+            "password": "correct-horse-battery-staple",
+        },
+    )
+
+    assert response.status_code == 422
+    assert session.scalar(
+        select(User).where(User.email == "ada..lovelace@example.com")
+    ) is None
+
+
 def test_register_stores_a_hashed_password(client_and_session):
     client, session = client_and_session
     password = "correct-horse-battery-staple"
