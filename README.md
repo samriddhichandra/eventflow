@@ -247,7 +247,7 @@ Run from `backend`:
 .\.venv312\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Previously recorded local checks on 2026-12-11: backend pytest **56 passed** with one Starlette/httpx deprecation warning; frontend lint passed; frontend production build passed with a warning that the optional lazy 3D hero chunk is approximately 987 KB minified. The PostgreSQL isolated-schema API journey passed, including a last-seat race and a forced insert failure that confirmed transaction rollback.
+Latest recorded verification (2026-12-12): backend pytest **61 passed** with one Starlette/httpx deprecation warning; the PostgreSQL isolated-schema API journey, last-seat race, and rollback check passed; frontend lint passed; and the production build passed with a chunk-size warning. Details are in [the test report](docs/test-report.md).
 
 The API tests use an isolated in-memory SQLite database through `backend/tests/conftest.py`. A separate concurrency test uses a temporary file-backed SQLite database. These tests do not connect to or mutate the configured PostgreSQL database.
 
@@ -275,7 +275,7 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-These commands check lint rules and production bundling. There is no browser automation suite configured, so UI flows below still require manual verification in a running browser.
+The latest recorded lint and production build both passed. The build reports that the optional lazy 3D hero chunk is 987.21 KB minified (266.11 KB gzip). No automated browser suite such as Playwright or Selenium is configured. Manual browser testing was completed, and all listed checks passed; see [the test report](docs/test-report.md).
 
 ### PostgreSQL isolated-schema integration run
 
@@ -295,15 +295,15 @@ The runner currently verifies API-level journeys, including customer registratio
 
 ### PostgreSQL and UI integration checklist
 
-Use a **disposable development PostgreSQL database**, not production. Start the API and frontend, then verify:
+The table summarizes the latest recorded verification. Use a **disposable development PostgreSQL database**, not production, for any repeat checks.
 
 | Check                                                 | Current evidence                                                                                                                                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend API regression behavior                       | 56 automated tests pass with SQLite test databases.                                                                                                                                   |
-| Frontend static quality                               | Lint and production build pass; the optional 3D chunk is about 987 KB minified. No browser automation suite is configured.                                                            |
-| Seeded PostgreSQL event discovery                     | Verified against PostgreSQL at seed time through event list, upcoming filter, seven category filters, event details, and initial inventory. Database contents may since have changed. |
-| Real browser registration and booking flows           | Manual verification required.                                                                                                                                                         |
-| Admin login and dashboard CRUD in browser             | Manual verification required.                                                                                                                                                         |
+| Backend API regression behavior                       | 61 automated tests passed with SQLite test databases on 2026-12-12.                                                                                                                  |
+| Frontend static quality                               | Lint passed; production build passed with an optional 3D chunk warning (987.21 KB minified, 266.11 KB gzip). No automated browser suite is configured.                               |
+| Seeded PostgreSQL event discovery                     | Historical seed-time verification: event list, upcoming filter, seven category filters, event details, and initial inventory. Database contents may since have changed.             |
+| Real browser registration and booking flows           | Manual browser checks completed; all listed checks passed.                                                                                                                           |
+| Admin login and dashboard CRUD in browser             | Manual browser checks completed; all listed checks passed.                                                                                                                           |
 | Simultaneous last-seat requests on PostgreSQL         | Verified by the isolated-schema runner: one `201`, one `409`, one booking, zero remaining seats.                                                                                  |
 | Forced mid-transaction database failure on PostgreSQL | Verified by injected booking insert failure: `500`, unchanged inventory, and no booking row after rollback.                                                                         |
 
@@ -433,5 +433,5 @@ Wire interactive prototype connections between the Top Nav, Event Cards → Even
 
 - Automated API tests isolate data in SQLite. They do not prove PostgreSQL-specific locking or transaction behavior.
 - PostgreSQL locking and transaction behavior has also been exercised by the isolated-schema API runner; the ordinary pytest concurrency test remains SQLite-based.
-- The frontend has lint/build checks but no configured Playwright/Cypress browser suite. Registration and dashboard workflows should be checked manually against the running API.
+- The frontend has lint/build checks but no configured Playwright/Selenium browser suite. The latest reported manual browser checks are complete and passed; see [the test report](docs/test-report.md).
 - The seeded event records were verified in the configured PostgreSQL database when seeded; the current database contents can change as users create events or bookings.
