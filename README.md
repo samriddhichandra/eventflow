@@ -7,7 +7,7 @@ This repository contains a FastAPI backend, a React frontend, PostgreSQL persist
 ## Contents
 
 - [Features](#features)
-- [Demo](#demo)
+- [Demo Video](#demo-video)
 - [Technology](#technology)
 - [Repository structure](#repository-structure)
 - [Requirements](#requirements)
@@ -42,12 +42,11 @@ This repository contains a FastAPI backend, a React frontend, PostgreSQL persist
 
 The admin dashboard does not show revenue or booking totals because the backend does not expose an administrative reporting endpoint.
 
-## Demo
 ## Demo Video
-## Demo Video
-[Watch the Demo Video on Google Drive](https://drive.google.com/file/d/1idT4L-omHrbdpA7PsS5wawP-vrod9sMY/view?usp=sharing)
 
-[Watch the demo video](<demo/Untitled%20design.mp4>) · [View all screenshots](demo/README.md)
+This walkthrough shows event discovery, ticket booking, booking history, and the administrator event screens.
+
+[Watch the video in the repository](demo/Untitled%20design.mp4) · [Watch on Google Drive](https://drive.google.com/file/d/1idT4L-omHrbdpA7PsS5wawP-vrod9sMY/view?usp=sharing) · [View all screenshots](demo/README.md)
 
 <p align="center">
   <img src="demo/Screenshot%202026-12-11%20195511.png" alt="EventFlow landing page" width="32%" />
