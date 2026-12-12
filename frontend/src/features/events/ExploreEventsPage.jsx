@@ -42,6 +42,8 @@ export default function ExploreEventsPage() {
         category: category === 'All Events' ? '' : category,
         start_from: apiDate(from),
         start_to: apiDate(to, true),
+        min_price: priceRange === '100to200' ? 100 : priceRange === 'over200' ? 200.01 : undefined,
+        max_price: priceRange === 'under100' ? 99.99 : priceRange === '100to200' ? 200 : undefined,
         skip: nextSkip,
         limit: PAGE_SIZE,
       });
@@ -55,20 +57,14 @@ export default function ExploreEventsPage() {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [query, category, from, to]);
+  }, [query, category, from, to, priceRange]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { loadEvents({ nextSkip: 0 }); }, 0);
     return () => window.clearTimeout(timer);
   }, [loadEvents]);
 
-  const visibleEvents = useMemo(() => events.filter((event) => {
-    const price = Number(event.ticket_price);
-    if (priceRange === 'under100') return price < 100;
-    if (priceRange === '100to200') return price >= 100 && price <= 200;
-    if (priceRange === 'over200') return price > 200;
-    return true;
-  }), [events, priceRange]);
+  const visibleEvents = useMemo(() => events, [events]);
 
   function resetFilters() {
     setSearch('');

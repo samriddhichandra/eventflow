@@ -8,24 +8,27 @@ From PowerShell in `backend`:
 
 ```powershell
 if (-not (Test-Path .\.env)) { Copy-Item .\.env.example .\.env }
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+if (-not (Test-Path .\.venv312\Scripts\python.exe)) { python3.12 -m venv .venv312 }
+.\.venv312\Scripts\Activate.ps1
+.\.venv312\Scripts\python.exe -m pip install -r .\requirements.txt
 ```
 
 Configure `DATABASE_URL`, `JWT_SECRET_KEY` (at least 32 characters), and `CORS_ORIGINS` in `.env`. Keep the file local and never commit its values. Apply the schema and start the API:
 
 ```powershell
-.\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+.\.venv312\Scripts\python.exe -m alembic upgrade head
+.\.venv312\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
 The API listens on `http://localhost:8000`; interactive docs are at `http://localhost:8000/docs`.
 
+New event rows receive a unique `event_code`. Existing installations must apply the Alembic migration from `backend` with `.\.venv312\Scripts\python.exe -m alembic upgrade head`; existing events are backfilled without changing their other fields. Event listing accepts inclusive `min_price` and `max_price` bounds. Assessment-compatible routes are available under `/api`, including `/api/events/search`, `/api/events/{id}/book`, `/api/events/{id}/add-seats`, `/api/events/{id}` with `PUT`, and `/api/bookings/me`; the original routes remain available.
+
 ## Administrative commands
 
 ```powershell
-.\.venv\Scripts\python.exe -m app.cli create-admin
-.\.venv\Scripts\python.exe -m app.cli seed-sample-events
+.\.venv312\Scripts\python.exe -m app.cli create-admin
+.\.venv312\Scripts\python.exe -m app.cli seed-sample-events
 ```
 
 Admin credentials are prompted interactively. Sample seeding is idempotent and creates only missing sample titles.
@@ -33,7 +36,7 @@ Admin credentials are prompted interactively. Sample seeding is idempotent and c
 ## Tests
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+.\.venv312\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
 The normal API test fixture uses isolated in-memory SQLite. A booking concurrency test uses temporary file-backed SQLite. These are regression tests, not PostgreSQL locking verification. For PostgreSQL and browser integration steps, use a disposable development database and follow the checklist in the root README.
@@ -43,8 +46,8 @@ The normal API test fixture uses isolated in-memory SQLite. A booking concurrenc
 For API journeys against PostgreSQL without touching existing tables, run the local-only isolated-schema check from `backend`:
 
 ```powershell
-$env:EVENTFLOW_TEST_DATABASE_URL = (& .\.venv\Scripts\python.exe -c "from app.core.config import settings; print(settings.DATABASE_URL)").Trim()
-.\.venv\Scripts\python.exe .\scripts\verify_postgres_integration.py
+$env:EVENTFLOW_TEST_DATABASE_URL = (& .\.venv312\Scripts\python.exe -c "from app.core.config import settings; print(settings.DATABASE_URL)").Trim()
+.\.venv312\Scripts\python.exe .\scripts\verify_postgres_integration.py
 Remove-Item Env:EVENTFLOW_TEST_DATABASE_URL
 ```
 

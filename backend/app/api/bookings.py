@@ -14,11 +14,16 @@ from app.models.user import User
 
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
+compat_router = APIRouter(tags=["bookings"])
 
 
 class BookingCreate(BaseModel):
     event_id: int = Field(gt=0)
     quantity: int = Field(gt=0, le=10_000)
+
+
+class AssessmentBookingCreate(BaseModel):
+    tickets: int = Field(gt=0, le=10_000)
 
 
 class BookingResponse(BaseModel):
@@ -86,7 +91,24 @@ def create_booking(
     return booking
 
 
+@compat_router.post(
+    "/events/{event_id}/book",
+    response_model=BookingResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def book_event_compat(
+    event_id: int,
+    payload: AssessmentBookingCreate,
+    db: Session = Depends(get_db),
+    customer: User = Depends(get_current_customer),
+) -> Booking:
+    return create_booking(
+        BookingCreate(event_id=event_id, quantity=payload.tickets), db, customer
+    )
+
+
 @router.get("", response_model=list[BookingResponse])
+@router.get("/me", response_model=list[BookingResponse])
 def list_bookings(
     db: Session = Depends(get_db),
     customer: User = Depends(get_current_customer),

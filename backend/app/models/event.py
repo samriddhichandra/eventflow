@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+import secrets
 
 from sqlalchemy import (
     CheckConstraint,
@@ -7,11 +8,16 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+
+
+def generate_event_code() -> str:
+    return f"EVT-{secrets.token_hex(5).upper()}"
 
 
 class Event(Base):
@@ -36,9 +42,15 @@ class Event(Base):
             "ticket_price >= 0",
             name="ck_events_ticket_price_non_negative",
         ),
+        UniqueConstraint("event_code", name="uq_events_event_code"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
+
+    event_code: Mapped[str] = mapped_column(
+        String(20), nullable=False,
+        default=generate_event_code,
+    )
 
     title: Mapped[str] = mapped_column(
         String(200),

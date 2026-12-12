@@ -14,6 +14,7 @@ export default function EventDetailsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
@@ -31,6 +32,19 @@ export default function EventDetailsPage() {
     const timer = window.setTimeout(() => { loadEvent(); }, 0);
     return () => window.clearTimeout(timer);
   }, [loadEvent]);
+
+  useEffect(() => {
+    if (!event) return undefined;
+    const startsAt = new Date(event.starts_at).getTime();
+    if (!Number.isFinite(startsAt) || startsAt <= now) return undefined;
+
+    const maxTimeout = 2_147_483_647;
+    const timer = window.setTimeout(
+      () => setNow(Date.now()),
+      Math.min(startsAt - now + 1, maxTimeout),
+    );
+    return () => window.clearTimeout(timer);
+  }, [event, now]);
 
   async function bookTickets() {
     setBusy(true);
@@ -53,6 +67,7 @@ export default function EventDetailsPage() {
   if (!event) return null;
 
   const soldOut = event.available_seats <= 0;
+  const eventStarted = new Date(event.starts_at).getTime() <= now;
   const total = Number(event.ticket_price) * quantity;
   return (
     <main className="page-wrap page-content detail-page">
@@ -94,8 +109,8 @@ export default function EventDetailsPage() {
           <div className="price-breakdown"><span>Subtotal</span><strong>{formatPrice(total)}</strong></div>
           <div className="price-breakdown"><span>Taxes &amp; fees</span><span>Included</span></div>
           <div className="price-total"><span>Total</span><strong>{formatPrice(total)}</strong></div>
-          <button className="button button-primary booking-submit" type="button" disabled={soldOut || busy} onClick={bookTickets}>
-            {busy ? 'Reserving tickets…' : soldOut ? 'Sold Out' : 'Book Tickets'}
+          <button className="button button-primary booking-submit" type="button" disabled={soldOut || busy || eventStarted} onClick={bookTickets}>
+            {busy ? 'Reserving tickets…' : eventStarted ? 'Event has started' : soldOut ? 'Sold Out' : 'Book Tickets'}
           </button>
           <p className="booking-note"><span className="material-symbols-outlined" aria-hidden="true">lock</span> Your reservation is confirmed securely by EventFlow.</p>
         </aside>

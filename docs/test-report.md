@@ -1,24 +1,30 @@
 # EventFlow test report
 
-**Last run:** 2026-12-11  
-**Scope:** local automated checks and isolated PostgreSQL API integration. No browser automation suite is configured.
+**Last run:** 2026-12-12
+**Scope:** Python 3.12.10 `.venv312`, backend pytest, and isolated PostgreSQL API integration. No browser automation suite is configured.
 
 ## Results
 
 | Check | Result | Notes |
 | --- | --- | --- |
-| Backend pytest suite | **56 passed** | Uses isolated in-memory SQLite; the concurrency test uses temporary file-backed SQLite. One Starlette/httpx deprecation warning is emitted. |
-| PostgreSQL API journey | **Passed** | Ran against local `eventflow_db` using a unique temporary schema. The script removed its schema afterward. Existing public tables and rows were not used. |
+| Python environment/imports | **Passed** | Python 3.12.10; FastAPI 0.167.0, Pydantic 2.14.4, pydantic-core 2.50.5, SQLAlchemy 2.1.10, Alembic 1.20.1, pytest 9.2.0, websockets 17.4. |
+| Dependency consistency | **Passed** | `pip check`: no broken requirements. Imports passed with warnings treated as errors. |
+| Alembic migration | **Passed** | `upgrade head` applied `6c8f4a2d91be`; `alembic current` reports head. Configured target was local `eventflow_db`; existing events were backfilled with event codes. |
+| Backend pytest suite | **61 passed** | Uses isolated in-memory SQLite; the concurrency test uses temporary file-backed SQLite. One Starlette/httpx deprecation warning is emitted. |
+| PostgreSQL API journey | **Passed** | Ran against local `eventflow_db` using a unique temporary schema. The runner removed its schema afterward. Existing public tables and rows were not used. |
 | PostgreSQL last-seat race | **Passed** | Two concurrent requests for one available seat returned one `201` and one `409`; the schema contained one booking and zero remaining seats. |
 | PostgreSQL rollback/inventory | **Passed** | Over-capacity booking returned `409` without changing inventory. An injected booking insert failure after inventory decrement returned `500`; inventory stayed unchanged and no booking row remained. |
 | Frontend ESLint | **Passed** | `npm.cmd run lint`; modal refs update in `useLayoutEffect`, not during render. |
 | Frontend production build | **Passed with chunk warning** | Vite emits the optional lazy 3D hero as a separate chunk of 987.21 KB minified (266.11 KB gzip). |
 | Git whitespace check | **Passed** | `git diff --check`. |
 
+The previous 2026-12-11 results remain as historical baseline in the root README. This pass used the existing clean Python 3.12.10 `.venv312`; the original Python 3.15 `.venv` was left untouched. The pinned requirements installed without changing versions. The event-code migration is additive and backfills existing rows.
+
 ## Covered API journeys
 
 - Customer registration, customer login, administrator login, and `/auth/me` role results.
 - Admin event create, edit/capacity increase, and delete; customer event create denied with `403`.
+- Event code generation/uniqueness, inclusive API price bounds, `/api` route compatibility, PUT updates, and dedicated add-seats behavior are covered by passing tests.
 - Customer event list/category filtering and event details.
 - Multi-ticket booking total, customer booking history, cancellation ownership, duplicate cancellation, and seat restoration.
 - Invalid quantities (`422`), started event booking (`409`), over-capacity booking (`409`), invalid JWT (`401`), and expired JWT (`401`).

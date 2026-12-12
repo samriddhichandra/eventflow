@@ -17,7 +17,7 @@ This repository contains a FastAPI backend, a React frontend, PostgreSQL persist
 - [API overview](#api-overview)
 - [Testing and verification](#testing-and-verification)
 - [Test report](docs/test-report.md)
-- [AI usage](#ai-usage)
+- [My AI Usage](#my-ai-usage)
 - [Integration test checklist](#integration-test-checklist)
 - [Security and data safety](#security-and-data-safety)
 - [Known verification boundaries](#known-verification-boundaries)
@@ -95,7 +95,7 @@ eventflow/
 
 ## Requirements
 
-- Python 3.11 or newer.
+- Python 3.12 (verified with Python 3.12.10).
 - Node.js 20.19+ or 22.12+ (Vite 8 requirement).
 - PostgreSQL with a database and role configured for EventFlow.
 - Windows PowerShell commands below use `npm.cmd` to avoid PowerShell execution-policy issues with `npm.ps1`.
@@ -155,9 +155,10 @@ In a PowerShell terminal:
 
 ```powershell
 cd C:\path\to\eventflow\backend
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
-.\.venv\Scripts\python.exe -m alembic upgrade head
+if (-not (Test-Path .\.venv312\Scripts\python.exe)) { python3.12 -m venv .venv312 }
+.\.venv312\Scripts\Activate.ps1
+.\.venv312\Scripts\python.exe -m pip install -r .\requirements.txt
+.\.venv312\Scripts\python.exe -m alembic upgrade head
 ```
 
 The PostgreSQL service and configured database must already be available.
@@ -167,13 +168,13 @@ The PostgreSQL service and configured database must already be available.
 Create the first administrator interactively. The CLI prompts for the password; no password is stored in source code:
 
 ```powershell
-.\.venv\Scripts\python.exe -m app.cli create-admin
+.\.venv312\Scripts\python.exe -m app.cli create-admin
 ```
 
 Create the 15 sample events:
 
 ```powershell
-.\.venv\Scripts\python.exe -m app.cli seed-sample-events
+.\.venv312\Scripts\python.exe -m app.cli seed-sample-events
 ```
 
 The seed command is idempotent by event title. It only inserts missing sample titles, sets initial available seats equal to total seats, and does not modify bookings or other event rows. Expected first-run output is 15 created. A repeat run should report 0 created and 15 skipped.
@@ -183,7 +184,7 @@ The seed command is idempotent by event title. It only inserts missing sample ti
 In a backend terminal:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+.\.venv312\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
 The API is available at `http://localhost:8000`; OpenAPI docs are at `http://localhost:8000/docs`.
@@ -218,15 +219,21 @@ All event and booking data is served by FastAPI. The frontend uses the following
 | POST   | `/auth/register`                | Public        | Create a customer account (`name`, `email`, `password`)        |
 | POST   | `/auth/login`                   | Public        | Get a bearer token (`email`, `password`)                         |
 | GET    | `/auth/me`                      | Authenticated | Return the current account                                           |
-| GET    | `/events`                       | Authenticated | List future events; supports `q`, `category`, date range, paging |
+| GET    | `/events`                       | Authenticated | List future events; supports `q`, `category`, date range, price range, paging |
+| GET    | `/events/search`                | Authenticated | Search events with the same filters as `/events` |
 | GET    | `/events?upcoming=false`        | Authenticated | Include past events for catalog management                           |
 | GET    | `/events/{event_id}`            | Customer      | View event details                                                   |
 | POST   | `/events`                       | Admin         | Create an event                                                      |
-| PATCH  | `/events/{event_id}`            | Admin         | Update event fields or capacity                                      |
+| PATCH/PUT | `/events/{event_id}`         | Admin         | Update event fields or capacity                                      |
 | DELETE | `/events/{event_id}`            | Admin         | Delete an event with no dependent bookings                           |
+| POST   | `/events/{event_id}/add-seats`  | Admin         | Add `{ "seats": n }` to total and available capacity                |
 | POST   | `/bookings`                     | Customer      | Book `{event_id, quantity}`                                        |
 | GET    | `/bookings`                     | Customer      | View the current customer’s bookings                                |
+| POST   | `/events/{event_id}/book`       | Customer      | Assessment alias; book `{ "tickets": n }`                           |
+| GET    | `/bookings/me`                  | Customer      | Assessment alias for the current customer’s bookings                 |
 | POST   | `/bookings/{booking_id}/cancel` | Booking owner | Cancel an eligible booking and restore seats                         |
+
+The assessment-compatible routes are also available under the `/api` prefix. New events receive a unique `event_code`; existing rows are backfilled by the migration. Search price bounds are inclusive and validated so `min_price` cannot exceed `max_price`.
 
 The booking response includes `ticket_price` captured at booking time and computed `total_price`. Booking inventory updates use a conditional database update so simultaneous requests cannot reserve more seats than are available.
 
@@ -237,10 +244,10 @@ The booking response includes `ticket_price` captured at booking time and comput
 Run from `backend`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+.\.venv312\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Latest local checks on 2026-12-11: backend pytest **56 passed** with one Starlette/httpx deprecation warning; frontend lint passed; frontend production build passed with a warning that the optional lazy 3D hero chunk is approximately 987 KB minified. The PostgreSQL isolated-schema API journey passed, including a last-seat race and a forced insert failure that confirmed transaction rollback.
+Previously recorded local checks on 2026-12-11: backend pytest **56 passed** with one Starlette/httpx deprecation warning; frontend lint passed; frontend production build passed with a warning that the optional lazy 3D hero chunk is approximately 987 KB minified. The PostgreSQL isolated-schema API journey passed, including a last-seat race and a forced insert failure that confirmed transaction rollback.
 
 The API tests use an isolated in-memory SQLite database through `backend/tests/conftest.py`. A separate concurrency test uses a temporary file-backed SQLite database. These tests do not connect to or mutate the configured PostgreSQL database.
 
@@ -277,8 +284,8 @@ The optional runner exercises the API using a random temporary schema on a **loc
 From `backend` in PowerShell:
 
 ```powershell
-$env:EVENTFLOW_TEST_DATABASE_URL = (& .\.venv\Scripts\python.exe -c "from app.core.config import settings; print(settings.DATABASE_URL)").Trim()
-.\.venv\Scripts\python.exe .\scripts\verify_postgres_integration.py
+$env:EVENTFLOW_TEST_DATABASE_URL = (& .\.venv312\Scripts\python.exe -c "from app.core.config import settings; print(settings.DATABASE_URL)").Trim()
+.\.venv312\Scripts\python.exe .\scripts\verify_postgres_integration.py
 Remove-Item Env:EVENTFLOW_TEST_DATABASE_URL
 ```
 
@@ -322,7 +329,7 @@ For browser/API inspection, use the frontend at `http://localhost:5173` and Fast
 - Booking cancellation is restricted to the booking owner and restores inventory transactionally.
 - Do not run destructive experiments or stress tests against production data. Use a disposable PostgreSQL database and disposable event/customer accounts.
 
-## AI usage
+## My AI Usage
 
 AI-assisted development tools were used throughout EventFlow implementation:
 
@@ -333,7 +340,7 @@ AI-assisted development tools were used throughout EventFlow implementation:
 
 AI assistance was used as a development aid, not as a substitute for verification. Generated and suggested changes were reviewed and integrated during development. Backend tests, PostgreSQL integration checks, frontend linting, and production builds were used to validate the application. Verification boundaries and outstanding browser checks are documented in [the test report](docs/test-report.md).
 
-Relevant original AI conversation exports belong in the `prompts/` directory. At present, that directory contains only `.gitkeep`; no conversation exports have been added. The feature commits that introduced tests alongside implementation do not independently establish that the tests were written first, so this README does not claim a verified test-first history.
+The `prompts/` directory contains a ChatGPT conversation record and two Claude prompt records. They are prompt/conversation notes, not verified complete exports of every AI session. Missing history has not been reconstructed. The existing feature commits do not establish a test-first sequence, so this README does not claim historical TDD evidence.
 
 ## Known verification boundaries
 

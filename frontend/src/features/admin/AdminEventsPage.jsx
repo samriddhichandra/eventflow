@@ -78,7 +78,7 @@ export default function AdminEventsPage() {
     setBusyId(event.id);
     setError('');
     try {
-      await eventService.update(event.id, { total_seats: event.total_seats + 10 });
+      await eventService.addSeats(event.id, 10);
       setNotice('Added 10 seats to event capacity.');
       await loadEvents();
     } catch (requestError) {

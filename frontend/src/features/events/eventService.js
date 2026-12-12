@@ -14,5 +14,6 @@ export const eventService = {
   get: (eventId) => apiRequest(`/events/${eventId}`),
   create: (values) => apiRequest('/events', { method: 'POST', body: values }),
   update: (eventId, values) => apiRequest(`/events/${eventId}`, { method: 'PATCH', body: values }),
+  addSeats: (eventId, seats) => apiRequest(`/events/${eventId}/add-seats`, { method: 'POST', body: { seats } }),
   remove: (eventId) => apiRequest(`/events/${eventId}`, { method: 'DELETE' }),
 };
