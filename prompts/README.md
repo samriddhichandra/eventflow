@@ -6,4 +6,4 @@ This folder contains the following AI prompt and conversation records:
 - `claude-frontend-prompts.md` contains original prompts, not a complete Claude conversation export.
 - The initial Google Stitch prompt is documented in the root `README.md` under **My AI Usage**.
 
-There are no Codex JSONL files in this folder. Redacted Codex rollout snapshots were created but are not included in this repository. No complete AI conversation export is included here.
+Security & Data Exclusion: No Codex .jsonl files are present in this directory. Redacted Codex rollout snapshots were generated locally but have been intentionally omitted from this repository for security reasons. However, these artifacts are securely archived and available for review or live demonstration during interviews upon request.
