@@ -247,7 +247,7 @@ Run from `backend`:
 .\.venv312\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Latest recorded verification (2026-12-12): backend pytest **61 passed** with one Starlette/httpx deprecation warning; the PostgreSQL isolated-schema API journey, last-seat race, and rollback check passed; frontend lint passed; and the production build passed with a chunk-size warning. Details are in [the test report](docs/test-report.md).
+Latest recorded verification (2026-12-12): backend pytest **62 passed** with one Starlette/httpx deprecation warning; the PostgreSQL isolated-schema API journey, last-seat race, and rollback check passed; frontend lint passed; and the production build passed with a chunk-size warning. Details are in [the test report](docs/test-report.md).
 
 The API tests use an isolated in-memory SQLite database through `backend/tests/conftest.py`. A separate concurrency test uses a temporary file-backed SQLite database. These tests do not connect to or mutate the configured PostgreSQL database.
 
@@ -299,7 +299,7 @@ The table summarizes the latest recorded verification. Use a **disposable develo
 
 | Check                                                 | Current evidence                                                                                                                                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend API regression behavior                       | 61 automated tests passed with SQLite test databases on 2026-12-12.                                                                                                                  |
+| Backend API regression behavior                       | 62 automated tests passed with SQLite test databases on 2026-12-12.                                                                                                                  |
 | Frontend static quality                               | Lint passed; production build passed with an optional 3D chunk warning (987.21 KB minified, 266.11 KB gzip). No automated browser suite is configured.                               |
 | Seeded PostgreSQL event discovery                     | Historical seed-time verification: event list, upcoming filter, seven category filters, event details, and initial inventory. Database contents may since have changed.             |
 | Real browser registration and booking flows           | Manual browser checks completed; all listed checks passed.                                                                                                                           |
