@@ -33,13 +33,29 @@ The previous 2026-12-11 results remain as historical baseline in the root README
 
 The SQLite test suite additionally covers models, password hashing, duplicate registration, event validation, CORS, seed idempotency, and isolated concurrency behavior.
 
-## Browser-level checks still pending
+## Manual browser testing — completed
 
-The PostgreSQL runner calls the real FastAPI routes but does not drive a browser. Browser-level customer/admin journeys remain unverified. Before release, manually verify in the running UI:
+Manual end-to-end testing was completed using the running React frontend, FastAPI backend, and PostgreSQL database.
 
-1. Register a fresh customer, sign in, find a seeded event, and open its details.
-2. Book multiple tickets and confirm the total, booking history, cancellation, and refreshed seat availability.
-3. Sign in as admin, create and edit an event, add seats, confirm the updated event appears in customer discovery, and delete an unused disposable event.
-4. Confirm the customer UI cannot reach admin operations and check the landing page/3D hero at desktop and mobile widths.
+The following user journeys and administrative workflows were verified through the browser:
 
-Use disposable accounts/events and a local development database for these checks. Do not test deletion, contention, or cancellation against production data.
+| Test area | Verification | Result |
+|---|---|---|
+| Customer registration | Register a new customer account | PASS |
+| Customer authentication | Log in and verify authenticated session | PASS |
+| Admin authentication | Log in using the admin account | PASS |
+| Event discovery | Browse events, pagination, and event details | PASS |
+| Event filtering | Apply category and price filters | PASS |
+| Ticket booking | Book multiple tickets and verify booking details and total | PASS |
+| Booking history | View the customer's booking history | PASS |
+| Booking cancellation | Cancel an eligible booking | PASS |
+| Admin event management | Create, update, and delete events | PASS |
+| Seat management | Add seats to an existing event | PASS |
+| Role-based access | Verify customers cannot access admin-only operations | PASS |
+| Event-start restriction | Verify booking is disabled after an event starts, including after refreshing the page | PASS |
+
+**Testing method:** Manual browser testing with the local application running.
+
+**Automation note:** These browser checks were performed manually. No automated browser-testing framework (such as Playwright or Selenium) is configured in this project.
+
+**Result:** All listed manual browser checks passed.
