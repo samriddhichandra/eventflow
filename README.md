@@ -339,7 +339,94 @@ AI-assisted development tools were used throughout EventFlow implementation:
 
 AI assistance was used as a development aid, not as a substitute for verification. Generated and suggested changes were reviewed and integrated during development. Backend tests, PostgreSQL integration checks, frontend linting, and production builds were used to validate the application. Verification boundaries and outstanding browser checks are documented in [the test report](docs/test-report.md).
 
-The `prompts/` directory contains a ChatGPT conversation record and two Claude prompt records. They are prompt/conversation notes, not verified complete exports of every AI session. Missing history has not been reconstructed. The existing feature commits do not establish a test-first sequence, so this README does not claim historical TDD evidence.
+The `prompts/` directory contains available prompt records and session notes. They are not all complete conversation exports, and missing history has not been reconstructed. The existing feature commits do not establish a test-first sequence, so this README does not claim historical TDD evidence.
+
+### Google Stitch prompt
+
+The following is the prompt provided to Google Stitch for the initial EventFlow design. It describes design goals and prototype flows; it is not a record of Stitch's generated output.
+
+<details>
+<summary>View the original prompt</summary>
+
+```text
+Role & Objective: Act as a Principal Product Designer and Design Systems Engineer. Design a production-grade, responsive web application called EventFlow—an event discovery and ticket booking platform. Build this as a real, working software product (not a marketing landing page) with connected prototype flows across all screens.
+Visual Direction & Design System ("Architectural Daylight"):
+
+
+Aesthetic: Editorial gallery meets modern ticketing precision (inspired by Stripe Press, Kinfolk, and Luma). Clean, tactile, confident, and bright.
+
+Color Palette (Strict Adherence):
+
+
+Canvas Background: Crisp Alabaster (#FBFBF9)
+
+Elevated Surfaces (Cards, Modals, Inputs): Pure White (#FFFFFF) with 1px solid #E6E4DF hairline borders
+
+Primary Text & Headings: Deep Espresso Charcoal (#18181B)
+
+Secondary Text & Metadata: Warm Slate (#52525B)
+
+Primary Accent (CTAs, Active States): Burnt Terracotta / Vermilion (#D94E34) with crisp white text
+
+Secondary Highlight / Tags: Soft Sand (#F3EFEA) and Sage Green (#15803D on #DCFCE7) for "Confirmed" or "Available" badges
+
+Typography: Plus Jakarta Sans for crisp geometric headings (-0.02em tracking) paired with Inter for UI controls, body copy, and tabular numerals (tabular-nums) for prices, dates, and seat counts.
+
+Geometry & Elevation: 12px border-radius on cards and modals, 8px on buttons and inputs. Rely on crisp 1px borders and subtle tonal shifts rather than heavy drop shadows.
+Connected Screens & Functional Requirements (1440px Desktop-First, Mobile Responsive):
+1. Explore Events / Main Dashboard
+
+
+Navigation: Slim 64px sticky top bar (#FFFFFF with bottom border) featuring the EventFlow geometric wordmark, Explore, My Bookings, a quick-switch Admin View toggle, and a user profile avatar dropdown.
+
+Hero & Discovery Bar: Compact, utilitarian header titled “Find your next experience.” paired with a unified search bar (Search by event, venue, or city) and inline Date Range and Price Range popover filters.
+
+Category Filter Bar: Horizontal pill selectors (All Events, Technology, Music, Business, Art, Sports) using Soft Sand fills and Espresso active states.
+
+Event Grid: 3-column responsive card grid. Each card includes: 16:9 event photography, category tag, bold event title, date/time, venue location, ticket price, live seat counter (e.g., "14 seats left"), and a full-width View Details button.
+
+System States: Include toggleable or visible examples of Skeleton Loading, Zero-Results Empty State (with a "Reset Filters" CTA), and a Sold Out card state (muted image, disabled button, "Sold Out" badge).
+2. Event Details & Checkout Flow
+
+
+Layout: 2-column asymmetric layout (65% event details / 35% sticky booking card).
+
+Left Column: High-resolution 21:9 cover banner, event title, organizer info, structured metadata block (Date, Time, Venue address), and clean multi-paragraph event overview.
+
+Right Column (Sticky Ticket Box): Ticket tier display, interactive - / + quantity stepper (capped at remaining seats), itemized subtotal/fee breakdown, real-time remaining seat indicator, and primary Terracotta Book Tickets CTA.
+
+Interactive States: Clicking Book Tickets opens a Booking Summary Confirmation Modal, which transitions upon confirmation into a tactile Ticket Receipt / Success State featuring a dashed tear-line divider, unique booking reference ID, and a View in My Bookings button.
+3. Authentication (Login & Sign Up)
+
+
+Layout: Centered 420px elevated card on the Alabaster canvas with subtle geometric branding.
+
+Features: Seamless tab or link toggle between Sign In and Create Account. Include Full Name (registration), Email, and Password fields with show/hide toggle, inline field-level validation states (e.g., invalid email format, password strength), and clear submit states.
+4. My Bookings (Attendee Portal)
+
+
+Layout: Clean tabbed interface separating Upcoming and Past bookings.
+
+Booking Cards: Horizontal ticket-style rows displaying event thumbnail, title, date/venue, monospace Booking Reference (e.g., #EF-8492), ticket quantity, total paid, status pill (Confirmed, Cancelled, Completed), and a secondary Cancel Booking button.
+
+Cancellation Flow: Clicking Cancel Booking triggers a destructive confirmation dialog warning about seat release before updating the status pill to Cancelled.
+5. Admin Dashboard (Event Operations)
+
+
+Header & Metrics: Compact KPI strip (Total Active Events, Tickets Sold, Gross Revenue, Avg. Occupancy) + primary + Create Event CTA.
+
+Event Management Table: Searchable, filterable data table with columns for Event Name & Code, Category, Date & Venue, Price, Seat Capacity (visual progress bar + numeric count), Status Badge, and Actions (+ Add Seats quick popover, Edit, Delete).
+
+Create / Edit Event Drawer or Modal: Structured form with Event Name, Unique Event Code (auto-formatted uppercase), Category dropdown, Venue, Date/Time picker, Ticket Price, and Total Seats, complete with inline validation and toast notifications for success/error feedback.
+Content & Prototyping Rules:
+
+
+Populate all screens with realistic, domain-authentic sample events (e.g., Systems Architecture Summit, Kyoto Jazz Quartet Live, Modernist Ceramics Workshop)—zero Lorem Ipsum and zero fake marketing testimonials.
+
+Wire interactive prototype connections between the Top Nav, Event Cards → Event Details → Confirmation Modal → My Bookings, Auth screens, and the Admin Dashboard.
+```
+
+</details>
 
 ## Known verification boundaries
 
