@@ -59,3 +59,15 @@ The following user journeys and administrative workflows were verified through t
 **Automation note:** These browser checks were performed manually. No automated browser-testing framework (such as Playwright or Selenium) is configured in this project.
 
 **Result:** All listed manual browser checks passed.
+
+## TDD Evidence
+
+This records one genuine red-green TDD cycle; it does not claim that the entire project was developed with historical TDD.
+
+- **Business rule:** Registration rejects email addresses with consecutive dots in the local part.
+- **RED:** `test_register_rejects_email_with_consecutive_dots` failed because the API returned `201` instead of the expected `422`.
+- **RED commit:** `b10f9a9` — `test: add consecutive-dot email validation case`.
+- **GREEN:** The registration validator was updated to reject consecutive dots. The focused test passed and verified that no user account was created.
+- **GREEN commit:** `59f2932` — `fix: reject consecutive dots in registration emails`.
+- **Regression suite:** 62 backend tests passed, with one existing Starlette/httpx deprecation warning.
+- **Evidence files:** `backend/tdd-red-email-validation.txt` and `backend/tdd-green-email-validation.txt`.
